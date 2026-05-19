@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSVテーブルビューア</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">CSV確認ツール</p>
+        <h1>CSVテーブルビューア</h1>
+        <p>CSVをアップロードして、検索・絞り込み・固定列・ワンクリックコピーができる軽量ビューアです。</p>
+      </div>
+      <div class="upload-panel">
+        <label class="button input-file">
+          CSVを選択
+          <input id="csvInput" type="file" accept=".csv" />
+        </label>
+        <button id="resetBtn" class="button secondary">再読み込み / 初期化</button>
+      </div>
+    </header>
+
+    <section class="notice" id="noticeSection">
+      <h2>使い方</h2>
+      <p>CSVをアップロードすると、1行目をヘッダーとしてテーブル表示します。カテゴリ・区分などの列があれば、自動で絞り込みフィルタが生成されます。</p>
+      <ul>
+        <li>検索窓でCSV内を横断検索できます。</li>
+        <li>検索対象列を指定できます。</li>
+        <li>長文セルは省略表示し、必要に応じて全文表示できます。</li>
+        <li>各セルをクリックすると、その内容をコピーできます。</li>
+        <li>確認頻度の高い列は固定列として左側に固定できます。</li>
+      </ul>
+    </section>
+
+    <section class="controls" id="controlsSection" aria-hidden="true">
+      <details class="panel" open>
+        <summary id="searchPanelSummary" class="panel-summary">検索・絞り込み</summary>
+        <div class="panel-content">
+          <div class="search-row">
+            <label class="search-label" for="searchInput">キーワード検索</label>
+            <input id="searchInput" class="search-input" type="search" placeholder="キーワードを入力して全列検索" />
+          </div>
+          <div class="options-row">
+            <div class="dropdown-control">
+              <span class="control-label">検索対象列</span>
+              <button id="searchColumnButton" class="button secondary dropdown-button" aria-expanded="false">検索対象列を選択 ▼</button>
+              <div id="searchColumnDropdown" class="dropdown-menu" aria-label="検索対象列選択メニュー">
+                <!-- checkboxesはJSで生成されます -->
+              </div>
+            </div>
+          </div>
+          <div class="filter-row" id="filterRow"></div>
+          <div class="filter-actions">
+            <button id="clearFiltersBtn" class="button secondary">フィルタを一括解除</button>
+          </div>
+          <div class="status-row">
+            <span id="resultCount">読み込み待ち</span>
+          </div>
+          <p class="hint-text">各セルをクリックすると、そのセルの内容をコピーできます。</p>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary id="tablePanelSummary" class="panel-summary">テーブル表示設定</summary>
+        <div class="panel-content">
+          <div class="setting-block">
+            <div class="setting-block-title">固定列</div>
+            <p class="setting-help">横スクロールしても左側に固定される列を設定します。固定列はこのブラウザに保存されます。</p>
+            <p class="setting-help small">確認頻度の高い列を固定しておくと、横長のCSVでも基準情報を見失いにくくなります。</p>
+            <div class="quick-actions" aria-label="固定列の一括操作">
+              <button id="saveStickyPresetBtn" class="button secondary compact">現在の固定列を保存</button>
+              <button id="applyStickyPresetBtn" class="button secondary compact">保存した固定列を適用</button>
+              <button id="clearStickyColumnsBtn" class="button secondary compact">固定列を全解除</button>
+            </div>
+            <p id="stickyPresetMessage" class="setting-message" aria-live="polite"></p>
+            <div class="dropdown-control">
+              <button id="stickyColumnButton" class="button secondary dropdown-button" aria-expanded="false">固定列を選択 ▼</button>
+              <div id="stickyColumnDropdown" class="dropdown-menu" aria-label="固定列選択メニュー">
+                <!-- checkboxesはJSで生成されます -->
+              </div>
+            </div>
+            <div id="stickyColumnChips" class="sticky-chips"></div>
+          </div>
+          <div class="setting-block setting-block-muted">
+            <div class="setting-block-title">保存済み表示設定</div>
+            <p class="setting-help">列幅・行高・固定列は、このブラウザに自動保存されます。表示が崩れた場合や初期状態に戻したい場合にリセットしてください。</p>
+            <button id="displayResetBtn" class="button secondary">保存済みの表示設定をリセット</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="table-wrap" id="tableSection" aria-hidden="true">
+      <div class="table-meta">
+        <div id="fileNameLabel" class="file-name-label">読み込み中のCSV: -</div>
+        <div id="operationSummary" class="operation-summary">表示件数: 0件 / 固定列: 0列 / フィルタ: 0件</div>
+      </div>
+      <table id="dataTable" class="data-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
